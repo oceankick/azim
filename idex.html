@@ -1,1 +1,354 @@
-<h1> Web </h1>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GÜNÜM | Gününü Planla</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #100e1b;
+    color: white;
+}
+
+header {
+    background: linear-gradient(135deg,#38205f,#171329);
+    padding: 35px 20px;
+    text-align: center;
+}
+
+.logo {
+    font-size: 38px;
+    font-weight: bold;
+    color: #d4b5ff;
+    letter-spacing: 3px;
+}
+
+header p {
+    color: #ddd2ef;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    padding: 25px 18px;
+}
+
+.welcome {
+    background: #211b34;
+    padding: 22px;
+    border-radius: 16px;
+    margin-bottom: 22px;
+}
+
+.welcome h2 {
+    color: #d5b7ff;
+    margin-top: 0;
+}
+
+.form {
+    background: #211b34;
+    padding: 22px;
+    border-radius: 16px;
+}
+
+h3 {
+    color: #d5b7ff;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0;
+    border: 1px solid #44345e;
+    border-radius: 9px;
+    background: #302643;
+    color: white;
+    font-size: 15px;
+}
+
+button {
+    padding: 12px 17px;
+    border: none;
+    border-radius: 9px;
+    background: #9668df;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #774bc0;
+}
+
+.add {
+    width: 100%;
+    margin-top: 10px;
+    padding: 15px;
+}
+
+.progress-box {
+    background: #211b34;
+    padding: 20px;
+    border-radius: 16px;
+    margin-top: 22px;
+}
+
+.progress {
+    height: 12px;
+    background: #403653;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #b68cff;
+    transition: .3s;
+}
+
+.task {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #211b34;
+    border: 1px solid #382c4c;
+    border-radius: 12px;
+    padding: 17px;
+    margin-top: 12px;
+}
+
+.task-info {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow-wrap: anywhere;
+}
+
+.task-info small {
+    color: #c5a1ff;
+}
+
+.task.done .task-name {
+    text-decoration: line-through;
+    opacity: .5;
+}
+
+.actions {
+    display: flex;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+.delete {
+    background: #c34c70;
+}
+
+.empty {
+    text-align: center;
+    color: #aaa0ba;
+    padding: 25px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #aaa0ba;
+}
+
+@media(max-width:500px) {
+    .task {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">GÜNÜM ✨</div>
+    <p>Hayallerini planla, gününü güzelleştir!</p>
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <h2>Merhaba! 💜</h2>
+        <p>Bugün kendin için güzel bir şeyler yapmaya ne dersin?</p>
+        <p id="date"></p>
+    </section>
+
+    <section class="form">
+        <h3>📌 Yeni Görev Oluştur</h3>
+
+        <input
+            type="text"
+            id="taskName"
+            placeholder="Bugün ne yapacaksın?"
+        >
+
+        <input
+            type="time"
+            id="taskTime"
+        >
+
+        <button class="add" onclick="addTask()">
+            + Programıma Ekle
+        </button>
+    </section>
+
+    <section class="progress-box">
+        <h3>🌟 Günlük İlerlemen</h3>
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <p id="progressText">Henüz görev eklemedin.</p>
+    </section>
+
+    <h3>📅 Günlük Programım</h3>
+
+    <section id="taskList">
+        <div class="empty">Henüz bir görev eklemedin. 💜</div>
+    </section>
+
+</main>
+
+<footer>
+    GÜNÜM © 2026 | Her gün yeni bir başlangıçtır. 💜
+</footer>
+
+<script>
+
+let tasks = JSON.parse(
+    localStorage.getItem("gunumGorevler") || "[]"
+);
+
+document.getElementById("date").textContent =
+    new Date().toLocaleDateString("tr-TR", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
+
+function saveTasks() {
+    localStorage.setItem(
+        "gunumGorevler",
+        JSON.stringify(tasks)
+    );
+}
+
+function addTask() {
+    let name = document.getElementById("taskName").value.trim();
+    let time = document.getElementById("taskTime").value;
+
+    if (!name || !time) {
+        alert("Lütfen görevini ve saatini yaz!");
+        return;
+    }
+
+    tasks.push({
+        name: name,
+        time: time,
+        done: false
+    });
+
+    tasks.sort((a,b) => a.time.localeCompare(b.time));
+
+    saveTasks();
+    showTasks();
+
+    document.getElementById("taskName").value = "";
+    document.getElementById("taskTime").value = "";
+}
+
+function toggleTask(index) {
+    tasks[index].done = !tasks[index].done;
+    saveTasks();
+    showTasks();
+}
+
+function deleteTask(index) {
+    tasks.splice(index, 1);
+    saveTasks();
+    showTasks();
+}
+
+function showTasks() {
+    let list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    if (tasks.length === 0) {
+        list.innerHTML =
+            '<div class="empty">Henüz bir görev eklemedin. 💜</div>';
+    }
+
+    tasks.forEach((task,index) => {
+        let div = document.createElement("div");
+        div.className = "task" + (task.done ? " done" : "");
+
+        let info = document.createElement("div");
+        info.className = "task-info";
+
+        let time = document.createElement("small");
+        time.textContent = "🕒 " + task.time;
+
+        let name = document.createElement("span");
+        name.className = "task-name";
+        name.textContent = task.name;
+
+        info.append(time,name);
+
+        let actions = document.createElement("div");
+        actions.className = "actions";
+
+        let check = document.createElement("button");
+        check.textContent = task.done ? "Geri Al" : "Tamamla ✓";
+        check.onclick = () => toggleTask(index);
+
+        let del = document.createElement("button");
+        del.textContent = "Sil";
+        del.className = "delete";
+        del.onclick = () => deleteTask(index);
+
+        actions.append(check,del);
+        div.append(info,actions);
+        list.append(div);
+    });
+
+    updateProgress();
+}
+
+function updateProgress() {
+    let completed = tasks.filter(t => t.done).length;
+
+    let percentage = tasks.length
+        ? Math.round(completed / tasks.length * 100)
+        : 0;
+
+    document.getElementById("progressBar").style.width =
+        percentage + "%";
+
+    document.getElementById("progressText").textContent =
+        tasks.length
+        ? completed + " / " + tasks.length +
+          " görev tamamlandı. %" + percentage
+        : "Henüz görev eklemedin.";
+}
+
+showTasks();
+
+</script>
+
+</body>
+</html>
